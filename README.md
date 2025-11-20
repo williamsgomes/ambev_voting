@@ -31,6 +31,9 @@ Instalar dependências PHP:
 Importe o banco de dados:
 > lando db-import db/ambev_voting.sql
 
+Limpar os caches do Drupal (recomendado):
+> lando drush cr
+
 Ver informações do projeto (URL, portas, etc):
 > lando info
 
