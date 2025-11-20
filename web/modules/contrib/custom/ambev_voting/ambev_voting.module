@@ -1,0 +1,126 @@
+<?php
+
+/**
+ * Callback de operação do Batch API para auditar resultados.
+ */
+function ambev_voting_batch_audit($chunk_size, array &$context) {
+  /** @var \Drupal\ambev_voting\Service\AmbevVotingAuditer $auditer */
+  $auditer = \Drupal::service('ambev_voting.auditer');
+
+  if (empty($context['sandbox']['initialized'])) {
+    $question_ids = $auditer->getDistinctQuestionIds();
+
+    $context['sandbox']['questions'] = $question_ids;
+    $context['sandbox']['total'] = count($question_ids);
+    $context['sandbox']['current'] = 0;
+    $context['sandbox']['report'] = [
+      'questions_processed' => 0,
+      'inserted' => 0,
+      'updated' => 0,
+      'deleted' => 0,
+    ];
+    $context['sandbox']['initialized'] = TRUE;
+
+    if ($context['sandbox']['total'] === 0) {
+      $context['finished'] = 1;
+      $context['message'] = t('Nenhuma pergunta encontrada para auditoria.');
+      return;
+    }
+  }
+
+  $questions = $context['sandbox']['questions'];
+  $total = $context['sandbox']['total'];
+  $current = $context['sandbox']['current'];
+  $report = $context['sandbox']['report'];
+
+  $end = min($current + $chunk_size, $total);
+  for ($i = $current; $i < $end; $i++) {
+    $qid = $questions[$i];
+    $res = $auditer->processQuestion($qid);
+    $report['questions_processed']++;
+    $report['inserted'] += $res['inserted'];
+    $report['updated'] += $res['updated'];
+    $report['deleted'] += $res['deleted'];
+  }
+
+  $context['sandbox']['current'] = $end;
+  $context['sandbox']['report'] = $report;
+
+  $context['finished'] = $total > 0 ? $end / $total : 1;
+  $context['message'] = t('Auditando votos... (@done de @total perguntas)', [
+    '@done' => $end,
+    '@total' => $total,
+  ]);
+
+  if ($end >= $total) {
+    $context['finished'] = 1;
+    $context['results']['report'] = $report;
+  }
+}
+
+/**
+ * Callback final do Batch.
+ */
+function ambev_voting_batch_audit_finished($success, array $results, array $operations) {
+  if ($success && !empty($results['report'])) {
+    $r = $results['report'];
+    \Drupal::messenger()->addStatus(t('Auditoria concluída. Perguntas: @q, inseridos: @i, atualizados: @u, excluídos: @d.', [
+      '@q' => $r['questions_processed'],
+      '@i' => $r['inserted'],
+      '@u' => $r['updated'],
+      '@d' => $r['deleted'],
+    ]));
+  }
+  elseif ($success) {
+    \Drupal::messenger()->addStatus(t('Auditoria concluída, nada a processar.'));
+  }
+  else {
+    \Drupal::messenger()->addError(t('Ocorreu um erro durante a auditoria dos resultados.'));
+  }
+}
+
+
+function template_preprocess_ambev_voting_vote_radios(array &$vars) {
+  $element = $vars['element'];
+  $vars['options'] = $element['#options'] ?? [];
+  $vars['meta'] = $element['#options_meta'] ?? [];
+}
+
+
+/**
+ * Implements hook_theme().
+ */
+function ambev_voting_theme($existing, $type, $theme, $path) {
+  return [
+    // Lista de votações (/vote)
+    'ambev_voting_list' => [
+      'variables' => [
+        'items' => NULL,
+      ],
+      'template' => 'vote-list'
+    ],
+
+    // Página de detalhe da pergunta (/vote/{question_id}).
+    'ambev_voting_detail' => [
+      'variables' => [
+        'question' => NULL,
+        'has_voted' => NULL,
+        'voted_option' => NULL,
+        'question_enabled' => NULL,
+        'global_voting_enabled' => NULL,
+        'user_is_anonymous' => NULL,
+        'show_results' => NULL,
+        'results' => NULL,
+        'form' => NULL,
+      ],
+      'template' => 'vote-detail'
+
+    ],
+
+    // Item de opção de voto (dentro do form).
+    'ambev_voting_vote_radios' => [
+      'render element' => 'element',
+      'template' => 'vote-radios'
+    ],
+  ];
+}

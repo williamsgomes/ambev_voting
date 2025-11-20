@@ -1,0 +1,4 @@
+administer ambev voting:
+  title: 'Administrar sistema de votação Ambev'
+  description: 'Permite gerenciar perguntas, opções, votos e configurações do módulo Ambev Voting.'
+  restrict access: true

@@ -1,0 +1,1187 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <title>Ambev Voting - Documentação Técnica</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    :root {
+      --bg: #0b1020;
+      --bg-alt: #11182b;
+      --card: #151c30;
+      --border: #2b3550;
+      --accent: #ffc107;
+      --accent-soft: rgba(255, 193, 7, 0.1);
+      --text: #f8fafc;
+      --muted: #9ca3af;
+      --code-bg: #0b1120;
+      --link: #60a5fa;
+      --danger: #f97373;
+      --success: #22c55e;
+      --radius: 10px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+        Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: radial-gradient(circle at top, #111827, #020617 55%);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    a {
+      color: var(--link);
+      text-decoration: none;
+    }
+    a:hover {
+      text-decoration: underline;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 260px minmax(0, 1fr);
+      min-height: 100vh;
+    }
+
+    .sidebar {
+      background: linear-gradient(180deg, #020617, #020617 45%, #030712);
+      border-right: 1px solid var(--border);
+      padding: 20px 18px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+    }
+
+    .logo-block {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .logo-circle {
+      width: 32px;
+      height: 32px;
+      border-radius: 999px;
+      background: radial-gradient(circle at 30% 20%, #facc15, #f97316);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 0.9rem;
+      color: #111827;
+      box-shadow: 0 0 0 1px rgba(148, 163, 184, 0.4),
+        0 12px 30px rgba(15, 23, 42, 0.9);
+    }
+
+    .logo-text-title {
+      font-weight: 700;
+      font-size: 1rem;
+      letter-spacing: 0.03em;
+    }
+    .logo-text-sub {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .nav-section-title {
+      font-size: 0.78rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin: 18px 0 8px;
+    }
+
+    .nav-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      font-size: 0.9rem;
+    }
+
+    .nav-list li {
+      margin-bottom: 2px;
+    }
+
+    .nav-list a {
+      display: block;
+      padding: 6px 8px;
+      border-radius: 6px;
+      color: #e5e7eb;
+    }
+
+    .nav-list a:hover {
+      background: rgba(148, 163, 184, 0.12);
+      text-decoration: none;
+    }
+
+    .nav-list a span {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .content {
+      padding: 24px 28px 40px;
+      max-width: 980px;
+      margin: 0 auto;
+    }
+
+    .hero {
+      margin-bottom: 24px;
+      padding: 18px 18px 16px;
+      border-radius: 16px;
+      background: radial-gradient(circle at top left, #1d293b, #020617 65%);
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      box-shadow: 0 18px 50px rgba(15, 23, 42, 0.7);
+      display: flex;
+      justify-content: space-between;
+      gap: 18px;
+    }
+
+    .hero-main h1 {
+      margin: 0 0 6px;
+      font-size: 1.6rem;
+      letter-spacing: 0.01em;
+    }
+
+    .hero-main p {
+      margin: 0;
+      font-size: 0.95rem;
+      color: var(--muted);
+    }
+
+    .hero-badge {
+      align-self: flex-start;
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.4);
+      color: #e5e7eb;
+    }
+
+    h2 {
+      margin-top: 28px;
+      margin-bottom: 8px;
+      font-size: 1.25rem;
+    }
+
+    h3 {
+      margin-top: 18px;
+      margin-bottom: 6px;
+      font-size: 1.05rem;
+    }
+
+    p {
+      margin: 0 0 10px;
+      font-size: 0.95rem;
+      color: #e5e7eb;
+    }
+
+    ul,
+    ol {
+      padding-left: 18px;
+      margin: 0 0 10px;
+      font-size: 0.95rem;
+      color: #e5e7eb;
+    }
+
+    li + li {
+      margin-top: 3px;
+    }
+
+    .tag {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.4);
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--muted);
+    }
+
+    code {
+      font-family: Menlo, Monaco, Consolas, "Liberation Mono", "Courier New",
+        monospace;
+      font-size: 0.85rem;
+      background: var(--code-bg);
+      color: #e5e7eb;
+      border-radius: 4px;
+      padding: 2px 4px;
+    }
+
+    pre {
+      background: var(--code-bg);
+      padding: 12px 14px;
+      border-radius: 8px;
+      overflow-x: auto;
+      border: 1px solid #1e293b;
+      font-size: 0.86rem;
+      margin: 8px 0 12px;
+    }
+
+    pre code {
+      padding: 0;
+      background: transparent;
+    }
+
+    .card {
+      background: rgba(15, 23, 42, 0.96);
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      padding: 14px 16px;
+      margin: 10px 0 14px;
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .card-header h3 {
+      margin: 0;
+      font-size: 0.98rem;
+    }
+
+    .pill {
+      font-size: 0.72rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid rgba(250, 204, 21, 0.55);
+    }
+
+    .table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 6px 0 12px;
+      font-size: 0.9rem;
+    }
+
+    .table th,
+    .table td {
+      border: 1px solid #1f2937;
+      padding: 6px 8px;
+      text-align: left;
+    }
+
+    .table th {
+      background: #020617;
+      font-weight: 600;
+    }
+
+    .table tr:nth-child(even) td {
+      background: rgba(15, 23, 42, 0.8);
+    }
+
+    .badge-ok {
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      background: rgba(34, 197, 94, 0.1);
+      border: 1px solid rgba(34, 197, 94, 0.6);
+      color: var(--success);
+    }
+
+    .badge-warn {
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      background: rgba(250, 204, 21, 0.08);
+      border: 1px solid rgba(250, 204, 21, 0.6);
+      color: var(--accent);
+    }
+
+    .badge-error {
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      background: rgba(248, 113, 113, 0.12);
+      border: 1px solid rgba(248, 113, 113, 0.65);
+      color: var(--danger);
+    }
+
+    .kbd {
+      display: inline-block;
+      font-size: 0.75rem;
+      padding: 2px 5px;
+      border-radius: 4px;
+      border: 1px solid #4b5563;
+      background: #020617;
+    }
+
+    .endpoint {
+      font-family: Menlo, monospace;
+      font-size: 0.86rem;
+      background: rgba(15, 23, 42, 0.9);
+      border-radius: 999px;
+      padding: 4px 8px;
+      border: 1px solid #334155;
+      display: inline-block;
+      margin-bottom: 6px;
+    }
+
+    .endpoint span.method {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      margin-right: 6px;
+      font-weight: 600;
+    }
+
+    .endpoint span.method.get {
+      background: rgba(34, 197, 94, 0.12);
+      color: var(--success);
+      border: 1px solid rgba(34, 197, 94, 0.6);
+    }
+
+    .endpoint span.method.post {
+      background: rgba(59, 130, 246, 0.12);
+      color: #60a5fa;
+      border: 1px solid rgba(59, 130, 246, 0.6);
+    }
+
+    .endpoint span.path {
+      color: #e5e7eb;
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 0.75rem;
+      padding: 1px 6px;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.6);
+      color: var(--muted);
+      margin-left: 6px;
+    }
+
+    .mt-small {
+      margin-top: 6px;
+    }
+
+    .mt {
+      margin-top: 12px;
+    }
+
+    .note {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    @media (max-width: 900px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+      .sidebar {
+        position: static;
+        height: auto;
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+      }
+    }
+  </style>
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="logo-block">
+      <div class="logo-circle">AV</div>
+      <div>
+        <div class="logo-text-title">Ambev Voting</div>
+        <div class="logo-text-sub">Módulo de votação • Drupal</div>
+      </div>
+    </div>
+
+    <div>
+      <div class="nav-section-title">Visão Geral</div>
+      <ul class="nav-list">
+        <li><a href="#overview">Introdução</a></li>
+        <li><a href="#stack">Tecnologias e versões</a></li>
+        <li><a href="#features">Funcionalidades principais</a></li>
+      </ul>
+
+      <div class="nav-section-title">Instalação & Configuração</div>
+      <ul class="nav-list">
+        <li><a href="#lando">Ambiente Lando</a></li>
+        <li><a href="#config">Configurações administrativas</a></li>
+      </ul>
+
+      <div class="nav-section-title">Entidades & Estrutura</div>
+      <ul class="nav-list">
+        <li><a href="#entities">Entidades customizadas</a></li>
+        <li><a href="#fields">Campos importantes</a></li>
+        <li><a href="#results-table">Tabela agregadora de resultados</a></li>
+      </ul>
+
+      <div class="nav-section-title">Frontend Drupal</div>
+      <ul class="nav-list">
+        <li><a href="#routes-ui">Rotas de interface (/vote)</a></li>
+        <li><a href="#templates">Templates Twig</a></li>
+        <li><a href="#forms">Formulário de votação</a></li>
+      </ul>
+
+      <div class="nav-section-title">API Externa</div>
+      <ul class="nav-list">
+        <li><a href="#api-auth">Autenticação via API Key</a></li>
+        <li><a href="#api-endpoints">Endpoints</a></li>
+        <li><a href="#api-examples">Exemplos (cURL / Postman)</a></li>
+        <li><a href="#api-business">Regras de negócio aplicadas</a></li>
+      </ul>
+
+      <div class="nav-section-title">Resultados & Auditoria</div>
+      <ul class="nav-list">
+        <li><a href="#results-service">Serviço de resultados</a></li>
+        <li><a href="#auditer">Auditoria e reconciliação</a></li>
+      </ul>
+
+      <div class="nav-section-title">Extensão & Manutenção</div>
+      <ul class="nav-list">
+        <li><a href="#extend">Pontos de extensão</a></li>
+        <li><a href="#security">Considerações de segurança</a></li>
+      </ul>
+    </div>
+  </aside>
+
+  <main class="content">
+    <section id="overview" class="hero">
+      <div class="hero-main">
+        <h1>Ambev Voting — Documentação Técnica</h1>
+        <p>
+          Módulo customizado de votação desenvolvido para o teste Ambev, com
+          interface interna em Drupal e API externa autenticada via API Key.          
+        </p>
+        <p><small>Desenvolvido por William Gomes.</small></p>
+      </div>
+      <div class="hero-badge">
+        <strong>Módulo:</strong> <code>ambev_voting</code>
+      </div>
+    </section>
+
+    <section id="stack">
+      <span class="tag">Stack</span>
+      <h2>Tecnologias e versões</h2>
+      <p>O módulo foi projetado para rodar em um ambiente Drupal 10/11 com PHP 8+.</p>
+      <table class="table">
+        <tr>
+          <th>Componente</th>
+          <th>Versão esperada</th>
+          <th>Observações</th>
+        </tr>
+        <tr>
+          <td>Drupal Core</td>
+          <td>10.x / 11.x</td>
+          <td>Uso de entidades customizadas, serviços, rotas e config.</td>
+        </tr>
+        <tr>
+          <td>PHP</td>
+          <td>8.1+</td>
+          <td>Compatível com tipos escalares e exceptions modernas.</td>
+        </tr>
+        <tr>
+          <td>Lando</td>
+          <td>Config custom via <code>.lando.yml</code></td>
+          <td>Ambiente local de desenvolvimento.</td>
+        </tr>
+        <tr>
+          <td>Banco</td>
+          <td>MySQL/MariaDB</td>
+          <td>Usado pelo Drupal.</td>
+        </tr>
+      </table>
+    </section>
+
+    <section id="features">
+      <span class="tag">Features</span>
+      <h2>Funcionalidades principais</h2>
+      <ul>
+        <li>Cadastro de perguntas (<em>Questions</em>) e opções (<em>Options</em>) de votação.</li>
+        <li>Registro de votos em entidade própria (<code>ambev_voting_vote</code>) com snapshots.</li>
+        <li>Agregação incremental dos resultados em tabela dedicada <code>ambev_voting_results</code>.</li>
+        <li>Interface interna para usuários autenticados em <code>/vote</code> e <code>/vote/{question_id}</code>.</li>
+        <li>API externa autenticada por API Key:
+          <ul>
+            <li>Listagem de perguntas disponíveis.</li>
+            <li>Detalhe de pergunta + opções por ID público.</li>
+            <li>Registro de voto via API, associando voto a um usuário Drupal pelo e-mail.</li>
+            <li>Consulta de resultados agregados, respeitando configurações de visualização.</li>
+          </ul>
+        </li>
+        <li>Configurações administrativas:
+          <ul>
+            <li>Chave de API.</li>
+            <li>Ativação global de votação.</li>
+            <li>Configurações gerais de exibição.</li>
+          </ul>
+        </li>
+      </ul>
+    </section>
+
+    <section id="lando">
+      <span class="tag">Ambiente</span>
+      <h2>Ambiente Lando</h2>
+      <p>
+        O projeto inclui um arquivo <code>.lando.yml</code> com a configuração do
+        ambiente de desenvolvimento. Um exemplo simplificado de configuração (ajuste conforme o arquivo real do projeto):
+      </p>
+      <pre><code>name: ambev-voting
+recipe: drupal10
+config:
+  webroot: cms/web
+
+services:
+  database:
+    type: mariadb:10.6
+  appserver:
+    type: php:8.1
+    xdebug: true
+
+tooling:
+  drush:
+    service: appserver
+    cmd: drush
+  composer:
+    service: appserver
+    cmd: composer</code></pre>
+      <p class="note">
+        Para detalhes exatos, consulte o <code>.lando.yml</code> incluído no projeto.
+      </p>
+      <p><strong>Comandos básicos:</strong></p>
+      <ul>
+        <li><code>lando start</code> – sobe o ambiente.</li>
+        <li><code>lando composer install</code> – instala dependências.</li>
+        <li><code>lando db-import db/ambev_voting.sql</code> – importa o banco de dados.</li>
+        <li><code>lando info</code> – informações do projeto (URL, portas, etc).</li>
+      </ul>
+    </section>
+
+
+    <section id="config">
+      <span class="tag">Admin</span>
+      <h2>Configurações administrativas</h2>
+      <div class="card">
+        <div class="card-header">
+          <h3>Formulário de configurações</h3>
+          <span class="pill">Form class: <code>AmbevVotingSettingsForm</code></span>
+        </div>
+        <p>
+          A página de configurações do módulo está disponível em:
+          <code>/admin/config/ambev/voting</code>.
+        </p>
+        <p>Alguns campos importantes:</p>
+        <ul>
+          <li><strong>Global voting enabled</strong> —
+            controla se a votação está liberada em todo o sistema.
+          </li>
+          <li><strong>API Key</strong> —
+            chave secreta utilizada para autenticar todas as rotas da API externa.
+          </li>
+        </ul>
+      </div>
+
+      <h3>Rotas de configuração</h3>
+      <pre><code>ambev_voting.settings:
+  path: '/admin/config/ambev/voting'
+  defaults:
+    _form: '\Drupal\ambev_voting\Form\AmbevVotingSettingsForm'
+    _title: 'Configurações de votação Ambev'
+  requirements:
+    _permission: 'administer ambev voting'</code></pre>
+    </section>
+
+    <section id="entities">
+      <span class="tag">Entidades</span>
+      <h2>Entidades customizadas</h2>
+      <p>O módulo define três entidades principais:</p>
+      <table class="table">
+        <tr>
+          <th>Entidade</th>
+          <th>Tipo</th>
+          <th>Descrição</th>
+        </tr>
+        <tr>
+          <td><code>ambev_voting_question</code></td>
+          <td>ContentEntity</td>
+          <td>Perguntas de votação, cada uma com ID público, título, descrição e flags.</td>
+        </tr>
+        <tr>
+          <td><code>ambev_voting_option</code></td>
+          <td>ContentEntity</td>
+          <td>Opções associadas a uma pergunta, com título, descrição e ID público próprio.</td>
+        </tr>
+        <tr>
+          <td><code>ambev_voting_vote</code></td>
+          <td>ContentEntity</td>
+          <td>Registro de cada voto, com referência ao usuário, pergunta, opção e snapshots.</td>
+        </tr>
+      </table>
+      <p class="note">
+        As entidades seguem o padrão Drupal para ContentEntities, com handlers de
+        acesso, armazenamento e formulários dedicados.
+      </p>
+    </section>
+
+    <section id="fields">
+      <span class="tag">Campos</span>
+      <h2>Campos importantes</h2>
+      <h3>Perguntas — <code>ambev_voting_question</code></h3>
+      <ul>
+        <li><code>question_id</code> (string) — identificador público da pergunta (ex.: <code>Q-c12f29f3-0d7</code>).</li>
+        <li><code>title</code> (string) — título da pergunta.</li>
+        <li><code>description</code> (text) — descrição da pergunta.</li>
+        <li><code>voting_enabled</code> (bool) — habilita/desabilita votação para essa pergunta.</li>
+        <li><code>show_results</code> (bool) — controla se os resultados podem ser exibidos.</li>
+        <li><code>status</code> (bool) — published (ativa) ou não.</li>
+      </ul>
+
+      <h3>Opções — <code>ambev_voting_option</code></h3>
+      <ul>
+        <li><code>option_id</code> (string) — ID público (ex.: <code>O-da1c45e9-c38</code>).</li>
+        <li><code>title</code> — texto exibido para o usuário.</li>
+        <li><code>description</code> — descrição opcional.</li>
+        <li><code>image</code> — imagem opcional por opção (usada no formulário de voto).</li>
+        <li><code>question</code> — referência para <code>ambev_voting_question</code>.</li>
+        <li><code>status</code> — ativa/inativa.</li>
+      </ul>
+
+      <h3>Votos — <code>ambev_voting_vote</code></h3>
+      <ul>
+        <li><code>question</code> — referência para pergunta.</li>
+        <li><code>option</code> — referência para opção.</li>
+        <li><code>user</code> — usuário Drupal responsável pelo voto.</li>
+        <li><code>question_id_snapshot</code>, <code>question_title_snapshot</code> —
+          cópias dos dados públicos no momento do voto.
+        </li>
+        <li><code>option_id_snapshot</code>, <code>option_title_snapshot</code> —
+          cópias dos dados da opção no momento do voto.
+        </li>
+      </ul>
+    </section>
+
+    <section id="results-table">
+      <span class="tag">Resultados</span>
+      <h2>Tabela agregadora de resultados</h2>
+      <p>
+        Além das entidades, o módulo mantém uma tabela de resultados agregados:
+        <code>ambev_voting_results</code>. Ela é atualizada de forma incremental a
+        cada voto via serviço <code>AmbevVotingManager::upsertResult()</code>.
+      </p>
+      <table class="table">
+        <tr>
+          <th>Campo</th>
+          <th>Tipo</th>
+          <th>Descrição</th>
+        </tr>
+        <tr>
+          <td><code>question_id</code></td>
+          <td>VARCHAR</td>
+          <td>ID público da pergunta (ex.: <code>Q-xxx</code>).</td>
+        </tr>
+        <tr>
+          <td><code>question_title</code></td>
+          <td>VARCHAR</td>
+          <td>Título snapshot da pergunta.</td>
+        </tr>
+        <tr>
+          <td><code>option_id</code></td>
+          <td>VARCHAR</td>
+          <td>ID público da opção (ex.: <code>O-xxx</code>).</td>
+        </tr>
+        <tr>
+          <td><code>option_title</code></td>
+          <td>VARCHAR</td>
+          <td>Título snapshot da opção.</td>
+        </tr>
+        <tr>
+          <td><code>votes</code></td>
+          <td>INT</td>
+          <td>Contador de votos para esse par (pergunta, opção).</td>
+        </tr>
+        <tr>
+          <td><code>updated_at</code></td>
+          <td>INT</td>
+          <td>Timestamp da última atualização do contador.</td>
+        </tr>
+      </table>
+      <p>
+        Essa tabela é usada tanto na interface Drupal quanto na API para exibir resultados sem recalcular toda vez em cima da
+        tabela de votos.
+      </p>
+    </section>
+
+    <section id="routes-ui">
+      <span class="tag">UI</span>
+      <h2>Rotas de interface (/vote)</h2>
+      <div class="card">
+        <div class="card-header">
+          <h3>Listagem de votações</h3>
+          <span class="pill">Route: <code>ambev_voting.vote_list</code></span>
+        </div>
+        <p>
+          Rota <code>/vote</code> — lista perguntas ativas para o usuário logado.
+        </p>
+        <pre><code>ambev_voting.vote_list:
+  path: '/vote'
+  defaults:
+    _controller: '\Drupal\ambev_voting\Controller\AmbevVotingController::list'
+    _title: 'Votações'
+  requirements:
+    _user_is_logged_in: 'TRUE'</code></pre>
+        <p>
+          Controlador: <code>AmbevVotingController::list()</code>. Usa o tema
+          <code>ambev_voting_list</code> e o template
+          <code>vote-list.html.twig</code>.
+        </p>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h3>Detalhe de votação</h3>
+          <span class="pill">Route: <code>ambev_voting.vote_detail</code></span>
+        </div>
+        <p>Rota <code>/vote/{question_id}</code> — detalhe de uma pergunta.</p>
+        <pre><code>ambev_voting.vote_detail:
+  path: '/vote/{question_id}'
+  defaults:
+    _controller: '\Drupal\ambev_voting\Controller\AmbevVotingController::detail'
+    _title_callback: '\Drupal\ambev_voting\Controller\AmbevVotingController::title'
+  requirements:
+    _user_is_logged_in: 'TRUE'</code></pre>
+        <p>
+          <code>question_id</code> aqui é o <strong>ID público</strong> (<code>question_id</code>), não o entity id numérico.
+        </p>
+      </div>
+    </section>
+
+    <section id="templates">
+      <span class="tag">Twig</span>
+      <h2>Templates Twig</h2>
+      <h3>Listagem — <code>templates/vote-list.html.twig</code></h3>
+      <p>
+        Renderiza a tabela principal de votações, usando classes como
+        <code>.ambev-vote-table</code>, <code>.status-pill</code>, etc. Campos
+        de destaque:
+      </p>
+      <ul>
+        <li>Título da pergunta.</li>
+        <li>Descrição resumida.</li>
+        <li>Status (“Aberta”, “Você já votou”, etc.).</li>
+        <li>Ação para acessar o detalhe.</li>
+      </ul>
+
+      <h3>Detalhe — <code>templates/vote-detail.html.twig</code></h3>
+      <p>
+        Exibe a pergunta, o formulário de voto e a coluna de resultados (quando permitido).
+      </p>
+      <ul>
+        <li>Mostra banners quando:
+          <ul>
+            <li>A votação global está desabilitada;</li>
+            <li>A pergunta está desabilitada.</li>
+          </ul>
+        </li>
+        <li>Abas/colunas: esquerda (formulário) e direita (resultados).</li>
+        <li>Resultados exibidos como lista com barras de porcentagem.</li>
+      </ul>
+
+      <h3>Widget customizado de opções — <code>templates/vote-radios.html.twig</code></h3>
+      <p>
+        Tema customizado para o campo radios do formulário de votação, exibindo
+        título, descrição e imagem da opção quando existente.
+      </p>
+      <p class="note">
+        As opções são passadas via <code>#options</code> e metadados HTML (descrição/imagem) via
+        <code>#options_meta</code>.
+      </p>
+    </section>
+
+    <section id="forms">
+      <span class="tag">Forms</span>
+      <h2>Formulário de votação</h2>
+      <div class="card">
+        <div class="card-header">
+          <h3>Form class: <code>AmbevVotingForm</code></h3>
+          <span class="pill">exibido na interface Drupal</span>
+        </div>
+        <p>
+          Formulário usado para votar na interface Drupal (integração com <code>/vote/{question_id}</code>).
+        </p>
+        <ul>
+          <li>Carrega a pergunta e as opções ativas.</li>
+          <li>Renderiza campos tipo <code>radios</code> com template custom <code>ambev_voting_vote_radios</code>.</li>
+          <li>No <code>submitForm()</code>, chama <code>AmbevVotingManager::registerVote()</code>.</li>
+        </ul>
+      </div>
+      <p class="note">
+        O módulo mantém a lógica de negócios central no serviço
+        <code>AmbevVotingManager</code>, garantindo que regras de votação sejam reaproveitadas
+        tanto na UI quanto na API.
+      </p>
+    </section>
+
+    <section id="api-auth">
+      <span class="tag">API</span>
+      <h2>Autenticação via API Key</h2>
+      <p>
+        Todas as rotas de API exigem uma chave de API válida, configurada em
+        <code>/admin/config/ambev/voting</code>. A validação é feita pelo método
+        <code>validaApiKey()</code> em
+        <code>AmbevVotingApiController</code>.
+      </p>
+      <p>Formas de envio da chave:</p>
+      <ul>
+        <li>Header HTTP:
+          <pre><code>X-Api-Key: &lt;sua-api-key&gt;</code></pre>
+        </li>
+      </ul>
+      <p>Erros de autenticação retornam:</p>
+      <pre><code>{
+  "success": false,
+  "error": "invalid_api_key",
+  "message": "Invalid API key."
+}</code></pre>
+    </section>
+
+    <section id="api-endpoints">
+      <span class="tag">API</span>
+      <h2>Endpoints da API</h2>
+
+      <div class="card">
+        <div class="card-header">
+          <h3>Listar perguntas disponíveis</h3>
+          <span class="badge">Obter lista de perguntas</span>
+        </div>
+        <div class="endpoint">
+          <span class="method get">GET</span>
+          <span class="path">/api/ambev/v1/voting/questions</span>
+        </div>
+        <p>Retorna todas as perguntas ativas, respeitando a flag de votação global.</p>
+        <h4>Resposta de sucesso</h4>
+        <pre><code>{
+  "success": true,
+  "data": [
+    {
+      "id": "Q-c12f29f3-0d7",
+      "title": "Qual seu CMS/Framework favorito?",
+      "description": "Descrição da pergunta...",
+      "show_results": true,
+      "voting_enabled": true
+    }
+  ]
+}</code></pre>
+        <h4>Possíveis erros</h4>
+        <ul>
+          <li><code>invalid_api_key</code></li>
+          <li><code>voting_disabled_globally</code> — se a votação global estiver desativada.</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h3>Obter detalhe de uma pergunta</h3>
+          <span class="badge">Pergunta + opções</span>
+        </div>
+        <div class="endpoint">
+          <span class="method get">GET</span>
+          <span class="path">/api/ambev/v1/voting/questions/{question_id}</span>
+        </div>
+        <p>
+          Retorna uma pergunta específica, identificada pelo <strong>ID público</strong>
+          (ex.: <code>Q-2a3b1973-d9b</code>), incluindo opções ativas.
+        </p>
+        <h4>Resposta de sucesso</h4>
+        <pre><code>{
+  "success": true,
+  "data": {
+    "id": "Q-2a3b1973-d9b",
+    "title": "Qual seu CMS/Framework favorito?",
+    "description": "Descrição da pergunta...",
+    "show_results": true,
+    "voting_enabled": true,
+    "options": [
+      {
+        "id": "O-da1c45e9-c38",
+        "title": "Drupal",
+        "description": "CMS/Framework PHP para projetos enterprise"
+      },
+      {
+        "id": "O-xxxx",
+        "title": "Laravel",
+        "description": "Framework PHP focado em produtividade"
+      }
+    ]
+  }
+}</code></pre>
+        <h4>Possíveis erros</h4>
+        <ul>
+          <li><code>invalid_api_key</code></li>
+          <li><code>voting_disabled_globally</code></li>
+          <li><code>question_not_found</code></li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h3>Registrar voto via API</h3>
+          <span class="badge">Registro de voto</span>
+        </div>
+        <div class="endpoint">
+          <span class="method post">POST</span>
+          <span class="path">/api/ambev/v1/voting/vote</span>
+        </div>
+        <p>
+          Registra um voto para um par (pergunta, opção), associando-o a um
+          usuário Drupal identificado pelo e-mail.
+        </p>
+        <h4>Body (JSON)</h4>
+        <pre><code>{
+  "email": "usuario@example.com",
+  "question_id": "Q-2a3b1973-d9b",
+  "option_id": "O-da1c45e9-c38"
+}</code></pre>
+        <p class="note">
+          O serviço <code>AmbevVotingManager::registerVote()</code> recebe o <code>user_email</code>
+          e localiza o usuário Drupal correspondente. Caso não exista, é disparado
+          um erro de regra de negócio.
+        </p>
+        <h4>Resposta de sucesso</h4>
+        <pre><code>{
+  "success": true,
+  "message": "Vote registered successfully.",
+  "results": {
+    "total": 123,
+    "options": {
+      "O-da1c45e9-c38": {
+        "option_key": "O-da1c45e9-c38",
+        "title": "Drupal",
+        "votes": 80,
+        "percent": 65.04
+      },
+      "O-xxxx": {
+        "option_key": "O-xxxx",
+        "title": "Laravel",
+        "votes": 43,
+        "percent": 34.96
+      }
+    }
+  }
+}</code></pre>
+        <h4>Erros de regra de negócio</h4>
+        <ul>
+          <li><code>question_not_found</code></li>
+          <li><code>question_voting_disabled</code></li>
+          <li><code>option_not_found</code> (não pertence à pergunta ou não existe).</li>
+          <li><code>business_error</code> com mensagens como:
+            <ul>
+              <li>Usuário não encontrado para o e-mail informado.</li>
+              <li>Você já votou nesta pergunta.</li>
+              <li>Usuários anônimos não podem votar (no fluxo sem e-mail).</li>
+            </ul>
+          </li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h3>Resultados agregados de uma pergunta</h3>
+          <span class="badge">Resultados</span>
+        </div>
+        <div class="endpoint">
+          <span class="method get">GET</span>
+          <span class="path">/api/ambev/v1/voting/questions/{question_id}/results</span>
+        </div>
+        <p>
+          Retorna os resultados (total de votos + distribuição por opção) a partir
+          da tabela <code>ambev_voting_results</code>, desde que a pergunta
+          permita a visualização de resultados (<code>show_results = TRUE</code>).
+        </p>
+        <h4>Resposta de sucesso</h4>
+        <pre><code>{
+  "success": true,
+  "data": {
+    "total": 123,
+    "options": {
+      "O-da1c45e9-c38": {
+        "option_key": "O-da1c45e9-c38",
+        "title": "Drupal",
+        "votes": 80,
+        "percent": 65.04
+      },
+      "O-xxxx": {
+        "option_key": "O-xxxx",
+        "title": "Laravel",
+        "votes": 43,
+        "percent": 34.96
+      }
+    }
+  }
+}</code></pre>
+        <h4>Possíveis erros</h4>
+        <ul>
+          <li><code>invalid_api_key</code></li>
+          <li><code>voting_disabled_globally</code></li>
+          <li><code>question_not_found</code></li>
+          <li><code>results_not_available</code> — se <code>show_results</code> for FALSE.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="api-examples">
+      <span class="tag">API</span>
+      <h2>Exemplos (cURL / Postman)</h2>
+
+      <h3>Headers base</h3>
+      <pre><code>Authorization: (não usado)
+X-Api-Key: &lt;sua-api-key&gt;
+Content-Type: application/json</code></pre>
+
+      <h3>cURL — Listar perguntas</h3>
+      <pre><code>curl -X GET \
+  -H "X-Api-Key: SUA_API_KEY" \
+  http://ambev-voting.lndo.site/api/ambev/v1/voting/questions</code></pre>
+
+      <h3>cURL — Detalhe de pergunta</h3>
+      <pre><code>curl -X GET \
+  -H "X-Api-Key: SUA_API_KEY" \
+  http://ambev-voting.lndo.site/api/ambev/v1/voting/questions/Q-2a3b1973-d9b</code></pre>
+
+      <h3>cURL — Registrar voto</h3>
+      <pre><code>curl -X POST \
+  -H "X-Api-Key: SUA_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "email": "usuario@example.com",
+    "question_id": "Q-2a3b1973-d9b",
+    "option_id": "O-da1c45e9-c38"
+  }' \
+  http://ambev-voting.lndo.site/api/ambev/v1/voting/vote</code></pre>
+
+      <h3>cURL — Resultados</h3>
+      <pre><code>curl -X GET \
+  -H "X-Api-Key: SUA_API_KEY" \
+  http://ambev-voting.lndo.site/api/ambev/v1/voting/questions/Q-2a3b1973-d9b/results</code></pre>
+
+      <p class="note">
+        Uma collection Postman pode ser criada importando essas configurações,
+        com variáveis <code>{{base_url}}</code> e <code>{{api_key}}</code>.
+      </p>
+    </section>
+
+    <section id="results-service">
+      <span class="tag">Serviços</span>
+      <h2>Serviço de resultados</h2>
+      <div class="card">
+        <div class="card-header">
+          <h3><code>AmbevVotingResultCalculator</code></h3>
+          <span class="pill">src/Service/AmbevVotingResultCalculator.php</span>
+        </div>
+        <p>
+          Responsável por ler a tabela <code>ambev_voting_results</code> (e, em fallback,
+          a tabela de votos) e retornar um array normalizado de resultados para uma
+          pergunta.
+        </p>
+        <h4>Assinatura principal</h4>
+        <pre><code>public function getResults(string $question_id_public): array</code></pre>
+        <p>Retorno esperado:</p>
+        <pre><code>[
+  'total' =&gt; 123,
+  'options' =&gt; [
+    'O-da1c45e9-c38' =&gt; [
+      'option_key' =&gt; 'O-da1c45e9-c38',
+      'title'      =&gt; 'Drupal',
+      'votes'      =&gt; 80,
+      'percent'    =&gt; 65.04,
+    ],
+    ...
+  ],
+]</code></pre>
+        <p>
+          Esse formato é utilizado tanto no frontend Drupal quanto nas respostas
+          da API.
+        </p>
+      </div>
+    </section>
+
+    <section id="auditer">
+      <span class="tag">Auditoria</span>
+      <h2>Auditoria e reconciliação</h2>
+      <div class="card">
+        <div class="card-header">
+          <h3><code>AmbevVotingAuditer</code></h3>
+          <span class="pill">src/Service/AmbevVotingAuditer.php</span>
+        </div>
+        <p>
+          Serviço responsável por auditar e reconcilizar a tabela
+          <code>ambev_voting_results</code> com base na tabela de votos
+          (<code>ambev_voting_vote</code>).
+        </p>
+        <h4>Assinatura</h4>
+        <pre><code>public function audit(int $batch_size = 50, int $offset = 0): array</code></pre>
+        <p>Retorno resumido:</p>
+        <ul>
+          <li><code>processed_questions</code></li>
+          <li><code>inserted_rows</code></li>
+          <li><code>updated_rows</code></li>
+          <li><code>deleted_rows</code></li>
+          <li><code>skipped</code></li>
+        </ul>
+        <p>
+          O módulo também possui um <code>hook_cron()</code> , mas a auditoria
+          pode ser invocada manualmente via serviço ou incorporada em
+          telas/batch jobs específicos, conforme necessidade.
+        </p>
+      </div>
+    </section>
+
+    <section id="extend">
+      <span class="tag">Extensão</span>
+      <h2>Pontos de extensão</h2>
+      <ul>
+        <li><strong>Novos canais de autenticação:</strong> adicionar JWT ou OAuth 2.0 sobre as rotas da API.</li>
+        <li><strong>Novos campos nas entidades:</strong> adicionar mais metadados nas opções ou perguntas.</li>
+        <li><strong>Relatórios administrativos:</strong> criar views ou controllers adicionais em <code>/admin</code> usando os dados de <code>ambev_voting_results</code>.</li>
+        <li><strong>Webhooks:</strong> disparar eventos a cada voto (ponto natural seria após o <code>registerVote()</code>).</li>
+      </ul>
+    </section>
+
+    <section id="security">
+      <span class="tag">Segurança</span>
+      <h2>Considerações de segurança</h2>
+      <ul>
+        <li>
+          A API está protegida por API Key, validada com <code>hash_equals</code>
+          para evitar ataques de timing.
+        </li>
+        <li>
+          A chave é configurável em
+          <code>ambev_voting.settings</code> e não é exposta diretamente na API.
+        </li>
+        <li>
+          Os votos são sempre associados a um usuário Drupal válido; não é permitido
+          votar como usuário inexistente.
+        </li>
+        <li>
+          A integridade de regras de negócio (1 voto por usuário por pergunta,
+          checagem de flags global/pergunta) fica centralizada em
+          <code>AmbevVotingManager</code>.
+        </li>
+        <li>
+          Recomenda-se usar HTTPS para todas as requisições de API em produção.
+        </li>
+      </ul>
+    </section>
+  </main>
+</div>
+</body>
+</html>

@@ -1,0 +1,11 @@
+ambev_voting_question.add:
+  route_name: entity.ambev_voting_question.add_form
+  title: 'Adicionar pergunta'
+  appears_on:
+    - entity.ambev_voting_question.collection
+
+ambev_voting_option.add:
+  route_name: entity.ambev_voting_option.add_form
+  title: 'Adicionar opção'
+  appears_on:
+    - entity.ambev_voting_option.collection

@@ -1,0 +1,70 @@
+<div class="ambev-vote-list container">
+  <h1 class="page-title">Votações disponíveis</h1>
+
+  <div class="table-wrapper">
+    <table class="ambev-vote-table" role="table" aria-describedby="vote-desc">
+      <thead>
+        <tr>
+          <th scope="col" class="col-question">Pergunta</th>
+          <th scope="col" class="col-desc">Descrição</th>
+          <th scope="col" class="col-status">Status</th>
+          <th scope="col" class="col-actions">Ações</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in items %}
+          {% set q = item.question_entity %}
+          <tr class="vote-row{% if item.has_voted %} voted{% endif %}">
+            <td class="col-question">
+              <div class="question-title">{{ q.get('title').value }}</div>
+            </td>
+
+            <td class="col-desc">
+              <div class="question-desc">           
+                {% if not q.get('description').value[0] %}
+                  {{ q.get('description').value|striptags|trim }}
+                {% endif %}
+              </div>
+            </td>
+
+            <td class="col-status">
+              {% if item.has_voted %}
+                <span class="status-pill status-done" aria-label="Você já votou">Já votou</span>
+              {% else %}
+                {% if item.voting_enabled %}
+                  <span class="status-pill status-open" aria-label="Votação aberta">Aberta</span>
+                {% else %}
+                  <span class="status-pill status-done" aria-label="Votação fechada">Fechada</span>
+                {% endif %}
+              {% endif %}
+            </td>
+  
+
+            <td class="col-actions">
+              <div class="actions">
+                {% if not item.has_voted %}
+                  {% if item.voting_enabled %}
+                    <a class="button primary small" href="{{ path('ambev_voting.vote_detail', {'question_id': item.question_id}) }}" title="Votar na pergunta {{ q.get('title').value }}">Votar</a>
+                  {% else %}
+                    <button class="button disabled small" disabled>Fechada</button>
+                  {% endif %}
+                {% else %}
+                  <button class="button disabled small" disabled>Votado</button>
+                {% endif %}
+
+                {% if item.show_results %}
+                  <a class="button ghost small" href="{{ path('ambev_voting.vote_detail', {'question_id': item.question_id}) }}" title="Ver resultado da pergunta {{ q.get('title').value }}">Ver resultado</a>
+                {% endif %}
+              </div>
+            </td>
+          </tr>
+        {% else %}
+          <tr>
+            <td colspan="5" class="no-items">Nenhuma votação disponível no momento.</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+

@@ -1,0 +1,67 @@
+# Configurações gerais
+ambev_voting.settings:
+  path: '/admin/config/ambev/voting'
+  defaults:
+    _form: '\Drupal\ambev_voting\Form\AmbevVotingSettingsForm'
+    _title: 'Configurações de votação Ambev'
+  requirements:
+    _permission: 'administer ambev voting'
+
+# API - Lista perguntas
+ambev_voting.api_questions:
+  path: '/api/ambev/v1/voting/questions'
+  defaults:
+    _controller: '\Drupal\ambev_voting\Controller\AmbevVotingApiController::listQuestions'
+  methods: ['GET']
+  requirements:
+    _access: 'TRUE'
+
+# API - Detalhe pergunta
+ambev_voting.api_question_get:
+  path: '/api/ambev/v1/voting/questions/{question_id}'
+  defaults:
+    _controller: '\Drupal\ambev_voting\Controller\AmbevVotingApiController::getQuestion'
+  methods: ['GET']
+  requirements:
+    _access: 'TRUE'
+
+# API - Registrar voto
+ambev_voting.api_question_vote:
+  path: '/api/ambev/v1/voting/vote'
+  defaults:
+    _controller: '\Drupal\ambev_voting\Controller\AmbevVotingApiController::vote'
+  methods: ['POST']
+  requirements:
+    _access: 'TRUE'
+
+# API - Resultados
+ambev_voting.api_question_results:
+  path: '/api/ambev/v1/voting/questions/{question_id}/results'
+  defaults:
+    _controller: '\Drupal\ambev_voting\Controller\AmbevVotingApiController::results'
+  methods: ['GET']
+  requirements:
+    _access: 'TRUE'
+
+# Página de listagem de votações
+ambev_voting.vote_list:
+  path: '/vote'
+  defaults:
+    _controller: '\Drupal\ambev_voting\Controller\AmbevVotingController::list'
+    _title: 'Votações'
+  requirements:
+    _user_is_logged_in: 'TRUE'
+  options:
+    _admin_route: FALSE
+
+# Página de detalhe de votação
+ambev_voting.vote_detail:
+  path: '/vote/{question_id}'
+  defaults:
+    _controller: '\Drupal\ambev_voting\Controller\AmbevVotingController::detail'
+    _title_callback: '\Drupal\ambev_voting\Controller\AmbevVotingController::title'
+  requirements:
+    _user_is_logged_in: 'TRUE'
+  options:
+    _admin_route: FALSE
+

@@ -1,0 +1,114 @@
+
+<div class="ambev-vote-detail container">
+  <a href="{{ path('ambev_voting.vote_list') }}" class="back-link">&larr; Voltar às votações</a>
+
+  {% set q_enabled = question_enabled is defined ? question_enabled : true %}
+  {% set global_enabled = global_voting_enabled is defined ? global_voting_enabled : true %}
+  {% set anon = user_is_anonymous is defined ? user_is_anonymous : false %}
+  {% set voted = has_voted is defined ? has_voted : false %}
+  {% set show_results = show_results is defined ? show_results : false %}
+  {% set results = results is defined ? results : {'total': 0, 'items': []} %}
+  {% set voted_option = voted_option is defined ? voted_option : null %}
+
+  {# compute can_vote client-side (controller já faz isso, mas deixamos aqui como fallback) #}
+  {% set can_vote = (global_enabled and q_enabled and (not anon) and (not voted)) %}
+
+  {# Banners de estado #}
+  {% if not global_enabled %}
+    <div class="banner banner-warning" role="status" aria-live="polite">
+      <strong>Atenção:</strong> As votações estão desabilitadas globalmente no momento.
+    </div>
+  {% endif %}
+  
+  {% if not q_enabled %}
+    <div class="banner banner-muted" role="status" aria-live="polite">
+      <strong>Votação desabilitada:</strong> Esta pergunta não aceita votos no momento.
+    </div>
+  {% endif %}
+
+  <header class="detail-header">
+    {% if question.get('description').value is defined and question.get('description').value %}
+      <div class="detail-desc">{{ question.get('description').value|raw }}</div>
+    {% endif %}
+  </header>
+
+  <div class="detail-main">
+    <div class="detail-left">
+      {# Se o usuário ainda não votou #}
+      {% if not voted %}
+        {% if can_vote %}
+          <section class="card vote-card">
+            <h2>Escolha sua opção</h2>
+            <div class="vote-form">
+              {{ form }}
+            </div>
+          </section>
+        {% else %}
+          <section class="card muted">
+            <h2>Votação indisponível</h2>
+            <p>
+              {% if anon %}
+                Você precisa estar logado para votar.
+              {% elseif not global_enabled %}
+                As votações estão temporariamente desabilitadas pelo administrador.
+              {% elseif not q_enabled %}
+                Votação desabilitada para esta pergunta.
+              {% elseif voted %}
+                Você já votou nesta pergunta.
+              {% else %}
+                Não é possível votar no momento.
+              {% endif %}
+            </p>
+          </section>
+        {% endif %}
+
+      {# Se já votou #}
+      {% else %}
+        <section class="card voted-card">
+          <h2>Você já votou</h2>
+          {% if voted_option and voted_option.title %}
+            <div class="voted-choice">Sua escolha: <strong>{{ voted_option.title }}</strong></div>
+          {% elseif voted_option and voted_option.option_id %}
+            <div class="voted-choice">Sua escolha: <strong>{{ voted_option.option_id }}</strong></div>
+          {% endif %}
+          <p class="muted">Obrigado por participar.</p>
+        </section>
+      {% endif %}
+    </div>
+    <!-- {{ dump(results) }} -->
+    <aside class="detail-right">
+      {% if show_results %}
+        <section class="card results-card" aria-live="polite">
+          <h3>Resultados</h3>
+
+          <div class="results-summary">
+            <div class="total-votes">Total de votos: <strong>{{ results.total|default(0) }}</strong></div>
+            {% if results.items is empty %}
+              <div class="muted">Ainda não há votos registrados.</div>
+            {% endif %}
+          </div>
+
+          <div class="results-list">
+            {% for r in results.items|default([]) %}
+              <div class="result-row">
+                <div class="result-meta">
+                  <div class="result-title">{{ r.option_title|default(r.option_id) }}</div>
+                  <div class="result-numbers">{{ r.votes|default(0) }} votos — {{ r.percent|default(0) }}%</div>
+                </div>
+
+                <div class="result-bar-outer" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ r.percent|default(0) }}">
+                  <div class="result-bar-inner" style="width: {{ r.percent|default(0) }}%"></div>
+                </div>
+              </div>
+            {% endfor %}
+          </div>          
+        </section>
+      {% else %}
+        <section class="card results-card muted">
+          <h3>Resultados indisponíveis</h3>
+          <p>Os resultados desta pergunta não estão habilitados para visualização pública.</p>
+        </section>
+      {% endif %}
+    </aside>
+  </div>
+</div>

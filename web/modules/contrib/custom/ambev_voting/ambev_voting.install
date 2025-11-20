@@ -1,0 +1,74 @@
+<?php
+
+/**
+ * Implements hook_install().
+ */
+function ambev_voting_install() {
+
+  $connection = \Drupal::database();
+  $schema = $connection->schema();
+  $driver = $connection->databaseType();
+
+  $table = 'ambev_voting_results';
+
+  // Cria a tabela de resultados.
+  if (!$schema->tableExists($table)) {
+
+    if (in_array($driver, ['mysql', 'mysqli', 'mariadb'])) {
+
+      $sql = "
+        CREATE TABLE IF NOT EXISTS `{$table}` (
+          `question_id` VARCHAR(64) NOT NULL,
+          `question_title` VARCHAR(255) DEFAULT NULL,
+          `option_id` VARCHAR(64) NOT NULL,
+          `option_title` VARCHAR(255) DEFAULT NULL,
+          `votes` BIGINT NOT NULL DEFAULT 0,
+          `updated_at` INT DEFAULT NULL,
+          PRIMARY KEY (`question_id`, `option_id`),
+          KEY `idx_avr_q` (`question_id`)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+      ";
+
+      $connection->query($sql);
+    }
+    else {
+      // Fallback para postgres/sqlite.
+      $schema->createTable($table, [
+        'fields' => [
+          'question_id' => ['type' => 'varchar', 'length' => 64, 'not null' => TRUE],
+          'question_title' => ['type' => 'varchar', 'length' => 255],
+          'option_id' => ['type' => 'varchar', 'length' => 64, 'not null' => TRUE],
+          'option_title' => ['type' => 'varchar', 'length' => 255],
+          'votes' => ['type' => 'int', 'not null' => TRUE, 'default' => 0],
+          'updated_at' => ['type' => 'int', 'default' => NULL],
+        ],
+        'primary key' => ['question_id', 'option_id'],
+        'indexes' => [
+          'idx_avr_q' => ['fields' => ['question_id']],
+        ],
+      ]);
+    }
+  }
+
+  // Cria UNIQUE KEY na tabela da pergunta.
+  if ($schema->tableExists('ambev_voting_question')) {
+    if (!$schema->indexExists('ambev_voting_question', 'uq_question_id')) {
+      $schema->addUniqueKey('ambev_voting_question', 'uq_question_id', ['question_id']);
+    }
+  }
+
+  // Cria UNIQUE KEY na tabela das opções.
+  if ($schema->tableExists('ambev_voting_option')) {
+    if (!$schema->indexExists('ambev_voting_option', 'uq_option_id')) {
+      $schema->addUniqueKey('ambev_voting_option', 'uq_option_id', ['option_id']);
+    }
+  }
+
+  // Cria UNIQUE KEY na tabela dos votos.
+  if ($schema->tableExists('ambev_voting_vote')) {
+    if (!$schema->indexExists('ambev_voting_vote', 'uq_vote_per_user')) {
+      $schema->addUniqueKey('ambev_voting_vote', 'uq_vote_per_user', ['question', 'user']);
+    }
+  }
+
+}

@@ -1,0 +1,20 @@
+ambev_voting.admin:
+  title: 'Votação'
+  description: 'Gerenciar o sistema de votação da Ambev.'
+  route_name: ambev_voting.settings
+  parent: system.admin
+  weight: 50
+
+ambev_voting.settings:
+  title: 'Configurações'
+  description: 'Configurações globais do sistema de votação.'
+  route_name: ambev_voting.settings
+  parent: ambev_voting.admin
+  weight: 0
+
+ambev_voting.questions:
+  title: 'Perguntas'
+  description: 'Gerenciar perguntas de votação.'
+  route_name: entity.ambev_voting_question.collection
+  parent: ambev_voting.admin
+  weight: 1

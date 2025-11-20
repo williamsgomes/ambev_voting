@@ -1,0 +1,16 @@
+services:
+  ambev_voting.manager:
+    class: 'Drupal\ambev_voting\Service\AmbevVotingManager'
+    arguments: ['@entity_type.manager', '@current_user', '@logger.channel.ambev_voting', '@config.factory']
+
+  ambev_voting.result_calculator:
+    class: 'Drupal\ambev_voting\Service\AmbevVotingResultCalculator'
+    arguments: ['@entity_type.manager']
+
+  ambev_voting.auditer:
+    class: Drupal\ambev_voting\Service\AmbevVotingAuditer
+    arguments: ['@database', '@logger.channel.ambev_voting']
+
+  logger.channel.ambev_voting:
+    parent: 'logger.channel_base'
+    arguments: ['ambev_voting']

@@ -1,0 +1,29 @@
+<div class="vote-options">
+  {% for key, label in element['#options'] %}
+    {% set meta = element['#options_meta'][key]|default({}) %}
+
+    <label class="vote-option">
+      <input
+        type="radio"
+        name="{{ element['#name'] }}"
+        value="{{ key }}"
+        {% if element['#value'] is not empty and element['#value'] == key %}checked="checked"{% endif %}
+      />
+
+      <div class="vote-option-content">
+        <div class="vote-option-main">
+          <div class="vote-option-title">{{ label }}</div>
+          {% if meta.description %}
+            <div class="vote-option-desc">{{ meta.description|raw }}</div>
+          {% endif %}
+        </div>
+
+        {% if meta.image_url %}
+          <div class="vote-option-image">
+            <img src="{{ meta.image_url }}" alt="{{ label }}" />
+          </div>
+        {% endif %}
+      </div>
+    </label>
+  {% endfor %}
+</div>

@@ -1,0 +1,26 @@
+name: ambev-voting
+recipe: drupal10
+config:
+  webroot: web
+  php: '8.3'
+  xdebug: true
+
+services:
+  database:
+    type: mariadb:10.6
+    creds:
+      user: drupal
+      password: drupal
+      database: drupal
+
+tooling:
+  drush:
+    service: appserver
+  php:
+    service: appserver
+  composer:
+    service: appserver
+  db-import:
+    service: database
+  db-export:
+    service: database

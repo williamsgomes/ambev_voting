@@ -1,0 +1,6 @@
+name: 'Ambev Voting'
+type: module
+description: 'Sistema de votação simples para o teste tecnico da Ambev.'
+core_version_requirement: '^10 || ^11'
+package: 'Ambev'
+version: '1.0.0'
