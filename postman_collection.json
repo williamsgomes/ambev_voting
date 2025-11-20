@@ -1,0 +1,111 @@
+{
+	"info": {
+		"_postman_id": "6c0cb2d3-6f49-4ed7-8583-316c64a1f2b7",
+		"name": "Ambev Voting API - William Gomes",
+		"schema": "https://schema.getpostman.com/json/collection/v2.0.0/collection.json",
+		"_exporter_id": "5093588"
+	},
+	"item": [
+		{
+			"name": "List Questions",
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "X-API-Key",
+						"value": "{{api_key}}",
+						"type": "text"
+					}
+				],
+				"url": "{{base_url}}/api/ambev/v1/voting/questions?user_email=testerapi@ambevtest.com"
+			},
+			"response": []
+		},
+		{
+			"name": "Get Question",
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "X-API-Key",
+						"value": "{{api_key}}",
+						"type": "text"
+					}
+				],
+				"url": "{{base_url}}/api/ambev/v1/voting/questions/{{question_id}}?user_email=testerapi@ambevtest.com"
+			},
+			"response": []
+		},
+		{
+			"name": "Vote",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					},
+					{
+						"key": "X-API-Key",
+						"value": "{{api_key}}"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n  \"user_id\": \"2\",\n  \"question_id\": \"Q-2a3b1973-d9\",\n  \"option_id\": \"O-da1c45e9-c38\"\n}"
+				},
+				"url": "{{base_url}}/api/ambev/v1/voting/vote"
+			},
+			"response": []
+		},
+		{
+			"name": "Results",
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "X-API-Key",
+						"value": "{{api_key}}",
+						"type": "text"
+					}
+				],
+				"url": "{{base_url}}/api/ambev/v1/voting/questions/{{question_id}}/results"
+			},
+			"response": []
+		}
+	],
+	"event": [
+		{
+			"listen": "prerequest",
+			"script": {
+				"type": "text/javascript",
+				"packages": {},
+				"requests": {},
+				"exec": [
+					""
+				]
+			}
+		},
+		{
+			"listen": "test",
+			"script": {
+				"type": "text/javascript",
+				"packages": {},
+				"requests": {},
+				"exec": [
+					""
+				]
+			}
+		}
+	],
+	"variable": [
+		{
+			"key": "base_url",
+			"value": "https://ambev-voting.lndo.site"
+		},
+		{
+			"key": "api_key",
+			"value": "0556faca1648c8fefbf534779a7f062ea99848005580e1bf720818a5dbb20b6b"
+		}
+	]
+}

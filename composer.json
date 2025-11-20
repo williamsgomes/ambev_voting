@@ -92,7 +92,7 @@
         "league/commonmark": "^2.4"
     },
     "require-dev": {
-        "drush/drush": "^13.6.1"
+        "drush/drush": "^13.6"
     },
     "conflict": {
         "drupal/drupal": "*"

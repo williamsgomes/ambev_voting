@@ -1,1 +1,97 @@
 
+#############################
+# DRUPAL
+#############################
+
+# Arquivos gerados automaticamente
+/web/sites/*/files/
+/web/sites/*/private/
+/web/sites/*/php/
+/web/sites/default/settings.local.php
+/web/sites/default/services.local.yml
+
+# Cache, assets compilados
+/web/sites/default/files/css/
+/web/sites/default/files/js/
+/web/sites/default/files/styles/
+/web/sites/default/files/advagg_*/
+/web/sites/default/files/tmp/
+/web/sites/default/files/php/*
+
+# Configs locais
+/web/sites/default/settings.local.php
+/web/sites/default/services.local.yml
+/web/sites/default/settings.ddev.php
+/web/sites/default/settings.lando.local.php
+
+#############################
+# COMPOSER
+#############################
+
+/vendor/
+/composer.phar
+
+#############################
+# LANDO
+#############################
+
+# Configurações locais do Lando
+/.lando.local.yml
+
+#############################
+# LOGS
+#############################
+
+*.log
+*.cache
+*.tmp
+*.pid
+
+#############################
+# SISTEMA OPERACIONAL
+#############################
+
+# macOS
+.DS_Store
+
+# Windows
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+#############################
+# IDEs E EDITORES
+#############################
+
+# PhpStorm / IntelliJ
+/.idea/
+
+# VSCode
+/.vscode/
+/*.code-workspace
+
+# Vim
+*.swp
+*.swo
+
+#############################
+# NODE / FRONT-END (caso use)
+#############################
+
+/node_modules/
+/npm-debug.log
+/yarn-error.log
+
+#############################
+# ARQUIVOS DE BUILD (caso use)
+#############################
+
+/dist/
+/build/
+
+#############################
+# DUMPS DE BANCO (opcional)
+#############################
+
+# Caso não queira versionar dumps locais:
+# /db/*.sql
